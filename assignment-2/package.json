@@ -1,0 +1,21 @@
+{
+  "name": "library-management-system",
+  "version": "1.0.0",
+  "description": "Assignment 2: Library Management System with HTML, CSS, JavaScript, Node.js, and Express.js (Full CRUD)",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "keywords": [
+    "library-management-system",
+    "express",
+    "nodejs",
+    "crud",
+    "rest-api"
+  ],
+  "license": "ISC",
+  "dependencies": {
+    "express": "^4.21.2"
+  }
+}
