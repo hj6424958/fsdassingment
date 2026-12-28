@@ -1,0 +1,91 @@
+{
+  "trains": [
+    {
+      "id": "tr-1",
+      "trainNumber": "12951",
+      "name": "Mumbai Rajdhani Express",
+      "source": "Mumbai",
+      "destination": "New Delhi",
+      "availableSeats": 5
+    },
+    {
+      "id": "tr-2",
+      "trainNumber": "12301",
+      "name": "Howrah Rajdhani Express",
+      "source": "Kolkata",
+      "destination": "New Delhi",
+      "availableSeats": 3
+    },
+    {
+      "id": "tr-3",
+      "trainNumber": "22436",
+      "name": "Vande Bharat Express",
+      "source": "New Delhi",
+      "destination": "Varanasi",
+      "availableSeats": 2
+    },
+    {
+      "id": "tr-4",
+      "trainNumber": "12002",
+      "name": "Bhopal Shatabdi Express",
+      "source": "New Delhi",
+      "destination": "Bhopal",
+      "availableSeats": 4
+    },
+    {
+      "id": "tr-5",
+      "trainNumber": "12627",
+      "name": "Karnataka Express",
+      "source": "Bengaluru",
+      "destination": "New Delhi",
+      "availableSeats": 0
+    }
+  ],
+  "passengers": [
+    {
+      "id": "ps-1",
+      "name": "Aarav Sharma",
+      "age": 24
+    },
+    {
+      "id": "ps-2",
+      "name": "Priya Verma",
+      "age": 29
+    },
+    {
+      "id": "ps-3",
+      "name": "Rohan Patel",
+      "age": 35
+    }
+  ],
+  "bookings": [
+    {
+      "pnr": "PNR1002451",
+      "trainId": "tr-1",
+      "passengerId": "ps-1",
+      "seatClass": "AC_2",
+      "status": "CONFIRMED"
+    },
+    {
+      "pnr": "PNR1002452",
+      "trainId": "tr-2",
+      "passengerId": "ps-2",
+      "seatClass": "AC_3",
+      "status": "CONFIRMED"
+    },
+    {
+      "pnr": "PNR1002453",
+      "trainId": "tr-3",
+      "passengerId": "ps-1",
+      "seatClass": "SLEEPER",
+      "status": "CONFIRMED"
+    },
+    {
+      "pnr": "PNR1002454",
+      "trainId": "tr-5",
+      "passengerId": "ps-3",
+      "seatClass": "AC_3",
+      "status": "CONFIRMED"
+    }
+  ]
+}
