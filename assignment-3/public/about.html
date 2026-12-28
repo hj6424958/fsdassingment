@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>About — Node.js HTTP Server</title>
+  <style>
+    :root {
+      --bg: #f6f8fa;
+      --surface: #ffffff;
+      --border: #d9e1e8;
+      --ink: #1a232b;
+      --muted: #52606d;
+      --accent: #0f6259;
+      --accent-soft: #e6f4f1;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background:
+        radial-gradient(circle at 10% 0%, rgba(15, 98, 89, 0.08), transparent 40%),
+        var(--bg);
+      color: var(--ink);
+      line-height: 1.6;
+      padding: 48px 20px;
+    }
+
+    .card {
+      max-width: 760px;
+      margin: 0 auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 36px;
+      box-shadow: 0 12px 32px rgba(26, 35, 43, 0.06);
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      margin-bottom: 14px;
+    }
+
+    h1 {
+      margin: 0 0 10px;
+      font-size: 2rem;
+      line-height: 1.2;
+      letter-spacing: -0.02em;
+    }
+
+    p.lead {
+      margin: 0 0 24px;
+      color: var(--muted);
+      font-size: 1rem;
+    }
+
+    h2 {
+      margin: 26px 0 12px;
+      font-size: 1.1rem;
+      color: var(--ink);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.92rem;
+      margin-bottom: 24px;
+    }
+
+    th,
+    td {
+      text-align: left;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    th {
+      font-size: 0.76rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      background: #f9fbfc;
+    }
+
+    code {
+      font-family: var(--mono);
+      font-size: 0.85rem;
+      background: #eef3f5;
+      padding: 2px 6px;
+      border-radius: 5px;
+      color: var(--accent);
+    }
+
+    .method {
+      font-family: var(--mono);
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 5px;
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .method-any {
+      background: #fbe9e9;
+      color: #a62b2b;
+    }
+
+    .links {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 20px;
+    }
+
+    .btn {
+      display: inline-block;
+      padding: 9px 16px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      text-decoration: none;
+      border: 1px solid var(--border);
+      color: var(--ink);
+      background: #fff;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .btn:hover {
+      background: var(--bg);
+      border-color: #b8c4ce;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+
+    .btn-primary:hover {
+      background: #0b4d46;
+      border-color: #0b4d46;
+    }
+
+    .headers-box {
+      background: #f4f7f8;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+      font-family: var(--mono);
+      font-size: 0.82rem;
+      color: #243b53;
+      overflow-x: auto;
+    }
+
+    .footer {
+      margin-top: 24px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <span class="badge">Assignment 3 · Node.js Built-in HTTP</span>
+    <h1>Static File &amp; Custom Header Server</h1>
+    <p class="lead">
+      This HTML page is served directly by Node.js using <code>http.createServer()</code> and
+      <code>fs.readFile()</code> with explicit HTTP status codes and custom response headers — no external frameworks.
+    </p>
+
+    <h2>Implemented Routes</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Method</th>
+          <th>Route</th>
+          <th>Response</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><span class="method">GET</span></td>
+          <td><code>/</code></td>
+          <td>Plain text greeting</td>
+          <td><code>200</code></td>
+        </tr>
+        <tr>
+          <td><span class="method">GET</span></td>
+          <td><code>/about</code></td>
+          <td>Static HTML page with custom headers</td>
+          <td><code>200</code></td>
+        </tr>
+        <tr>
+          <td><span class="method">GET</span></td>
+          <td><code>/info</code></td>
+          <td>Server &amp; request metadata in JSON</td>
+          <td><code>200</code></td>
+        </tr>
+        <tr>
+          <td><span class="method method-any">ANY</span></td>
+          <td><code>/*</code></td>
+          <td>Not Found error message (JSON)</td>
+          <td><code>404</code></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h2>Custom Headers Sent on <code>/about</code></h2>
+    <div class="headers-box">
+Content-Type: text/html; charset=utf-8<br />
+Cache-Control: public, max-age=300<br />
+X-Powered-By: Node.js-HTTP<br />
+X-Server-Name: StaticHeaderServer/1.0<br />
+X-Response-Type: HTML<br />
+X-Content-Type-Options: nosniff<br />
+X-Custom-Header: Assignment-03-About-Page
+    </div>
+
+    <div class="links">
+      <a class="btn btn-primary" href="/">Plain Text Greeting (/)</a>
+      <a class="btn" href="/info">Server Metadata (/info)</a>
+      <a class="btn" href="/missing-route">Test 404 Route</a>
+    </div>
+
+    <div class="footer">
+      Built with Node.js built-in modules: <code>http</code>, <code>fs</code>, <code>path</code>, and <code>os</code>.
+    </div>
+  </main>
+</body>
+</html>
