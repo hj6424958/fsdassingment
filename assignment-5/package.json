@@ -1,0 +1,25 @@
+{
+  "name": "student-records-rest-api",
+  "version": "1.0.0",
+  "description": "Assignment 5: Production-ready Student Records REST API using Node.js, Express.js, and MongoDB (Mongoose)",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "keywords": [
+    "nodejs",
+    "express",
+    "mongodb",
+    "mongoose",
+    "rest-api",
+    "crud",
+    "mvc"
+  ],
+  "license": "ISC",
+  "dependencies": {
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "mongoose": "^8.10.1"
+  }
+}
