@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="SkyCast — Live global weather forecasts, interactive 24-hour charts, 7-day outlook, air quality, and atmospheric themes powered by Open-Meteo." />
+  <meta name="theme-color" content="#0f172a" />
+  <title>SkyCast — Weather Forecast App</title>
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body class="theme-clear-day">
+  <!-- Dynamic atmospheric backdrop -->
+  <div class="sky-backdrop" aria-hidden="true">
+    <div class="sky-gradient"></div>
+    <div class="sky-orb"></div>
+    <div class="sky-stars" id="skyStars"></div>
+    <div class="sky-clouds" id="skyClouds"></div>
+    <div class="sky-particles" id="skyParticles"></div>
+    <div class="sky-lightning" id="skyLightning"></div>
+  </div>
+
+  <div class="app-shell">
+    <!-- Top navigation & search bar -->
+    <header class="topbar">
+      <a href="#top" class="brand" id="top" aria-label="SkyCast Home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 36 36" fill="none">
+            <circle cx="22" cy="13" r="7" fill="url(#brandSun)" />
+            <path d="M9.5 26.5h15.2a5.3 5.3 0 0 0 .9-10.52A7.5 7.5 0 0 0 11.4 14.3a5.2 5.2 0 0 0-1.9 12.2Z" fill="url(#brandCloud)" />
+            <defs>
+              <linearGradient id="brandSun" x1="15" y1="6" x2="29" y2="20" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#fde047" />
+                <stop offset="1" stop-color="#f97316" />
+              </linearGradient>
+              <linearGradient id="brandCloud" x1="6" y1="12" x2="28" y2="28" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#ffffff" />
+                <stop offset="1" stop-color="#cfe2ff" />
+              </linearGradient>
+            </defs>
+          </svg>
+        </span>
+        <span class="brand-text">
+          <span class="brand-name">SkyCast</span>
+          <span class="brand-tag">Live Forecast</span>
+        </span>
+      </a>
+
+      <div class="search-wrap" role="search">
+        <form id="searchForm" class="search-form" autocomplete="off">
+          <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="8" />
+            <path d="m21 21-4.3-4.3" />
+          </svg>
+          <input
+            type="text"
+            id="searchInput"
+            class="search-input"
+            placeholder="Search city, town, or region..."
+            aria-label="Search city"
+            aria-autocomplete="list"
+            aria-controls="searchResults"
+            aria-expanded="false"
+            spellcheck="false"
+          />
+          <button type="button" id="clearSearchBtn" class="icon-btn-subtle hidden" aria-label="Clear search">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+          </button>
+          <button type="submit" class="search-submit" aria-label="Search">Search</button>
+        </form>
+        <ul id="searchResults" class="search-results hidden" role="listbox" aria-label="City suggestions"></ul>
+      </div>
+
+      <div class="topbar-actions">
+        <button type="button" id="locateBtn" class="glass-btn" title="Use my current location" aria-label="Use my current location">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polygon points="3 11 22 2 13 21 11 13 3 11" />
+          </svg>
+          <span class="btn-label">Locate</span>
+        </button>
+
+        <div class="unit-toggle" role="group" aria-label="Temperature unit">
+          <button type="button" id="unitC" class="unit-btn active" data-unit="c" aria-pressed="true">°C</button>
+          <button type="button" id="unitF" class="unit-btn" data-unit="f" aria-pressed="false">°F</button>
+        </div>
+
+        <button type="button" id="refreshBtn" class="glass-btn icon-only" title="Refresh forecast" aria-label="Refresh forecast">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12a9 9 0 1 1-2.64-6.36" />
+            <polyline points="21 3 21 9 15 9" />
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Saved / Quick cities strip -->
+    <nav class="favorites-bar" aria-label="Saved cities">
+      <span class="favorites-label">Saved</span>
+      <div class="favorites-list" id="favoritesList"></div>
+    </nav>
+
+    <!-- Status / Error toast -->
+    <div id="alertBanner" class="alert-banner hidden" role="alert" aria-live="polite">
+      <span id="alertMessage"></span>
+      <div class="alert-actions">
+        <button type="button" id="retryBtn" class="alert-action hidden">Retry</button>
+        <button type="button" id="dismissAlertBtn" class="alert-dismiss" aria-label="Dismiss message">×</button>
+      </div>
+    </div>
+
+    <!-- Loading skeleton -->
+    <section id="loadingState" class="loading-grid" aria-live="polite" aria-label="Loading weather data">
+      <div class="skeleton-card sk-hero"></div>
+      <div class="skeleton-card sk-hourly"></div>
+      <div class="skeleton-card sk-daily"></div>
+      <div class="skeleton-card sk-metrics"></div>
+    </section>
+
+    <!-- Main dashboard -->
+    <main id="dashboard" class="dashboard hidden">
+      <!-- Row 1: Hero Current Weather -->
+      <section class="hero-card glass-card" aria-label="Current weather">
+        <div class="hero-left">
+          <div class="location-row">
+            <div>
+              <h1 id="cityName" class="city-name">—</h1>
+              <p id="regionMeta" class="region-meta">—</p>
+            </div>
+            <button type="button" id="favoriteToggleBtn" class="star-btn" aria-label="Save city to favorites" aria-pressed="false" title="Save city">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true">
+                <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+              </svg>
+            </button>
+          </div>
+
+          <div class="time-row">
+            <span id="localTime" class="pill-meta">—</span>
+            <span id="updatedAt" class="pill-meta pill-subtle">Updated —</span>
+          </div>
+
+          <div class="hero-temp-row">
+            <div class="hero-icon-wrap" id="currentIcon" aria-hidden="true"></div>
+            <div class="hero-temp-block">
+              <div class="hero-temp">
+                <span id="currentTemp">—</span><span class="hero-degree" id="currentUnit">°C</span>
+              </div>
+              <p id="currentCondition" class="hero-condition">—</p>
+            </div>
+          </div>
+
+          <div class="hero-summary-pills">
+            <span class="summary-chip">Feels like <strong id="feelsLike">—</strong></span>
+            <span class="summary-chip">H: <strong id="tempHigh">—</strong></span>
+            <span class="summary-chip">L: <strong id="tempLow">—</strong></span>
+            <span class="summary-chip">Rain <strong id="currentPrecipChance">—</strong></span>
+          </div>
+        </div>
+
+        <div class="hero-right">
+          <div class="quick-stats">
+            <div class="quick-stat">
+              <span class="qs-label">Wind</span>
+              <strong class="qs-value" id="quickWind">—</strong>
+              <span class="qs-sub" id="quickWindDir">—</span>
+            </div>
+            <div class="quick-stat">
+              <span class="qs-label">Humidity</span>
+              <strong class="qs-value" id="quickHumidity">—</strong>
+              <span class="qs-sub" id="quickDewPoint">Dew —</span>
+            </div>
+            <div class="quick-stat">
+              <span class="qs-label">Air Quality</span>
+              <strong class="qs-value" id="quickAqi">—</strong>
+              <span class="qs-sub" id="quickAqiLabel">—</span>
+            </div>
+            <div class="quick-stat">
+              <span class="qs-label">UV Index</span>
+              <strong class="qs-value" id="quickUv">—</strong>
+              <span class="qs-sub" id="quickUvLabel">—</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Row 2: 24-Hour Interactive Chart & Timeline -->
+      <section class="hourly-card glass-card" aria-label="24-hour forecast">
+        <div class="section-header">
+          <div>
+            <h2 class="section-title">Next 24 Hours</h2>
+            <p class="section-sub" id="hourlyInsight">Hover or tap any hour to inspect details</p>
+          </div>
+          <div class="chart-tabs" role="tablist" aria-label="Hourly chart metric">
+            <button type="button" class="tab-btn active" role="tab" aria-selected="true" data-metric="temp">Temp</button>
+            <button type="button" class="tab-btn" role="tab" aria-selected="false" data-metric="precip">Rain</button>
+            <button type="button" class="tab-btn" role="tab" aria-selected="false" data-metric="wind">Wind</button>
+          </div>
+        </div>
+
+        <div class="chart-container" id="hourlyChartWrap">
+          <svg id="hourlyChart" class="hourly-chart" viewBox="0 0 960 200" preserveAspectRatio="xMidYMid meet" role="img" aria-label="24-hour forecast chart"></svg>
+          <div id="chartTooltip" class="chart-tooltip hidden" role="status"></div>
+        </div>
+
+        <div class="hourly-strip" id="hourlyStrip" role="list" aria-label="Hourly breakdown"></div>
+      </section>
+
+      <!-- Row 3: 7-Day Forecast + Detailed Conditions -->
+      <div class="main-split">
+        <section class="daily-card glass-card" aria-label="7-day forecast">
+          <div class="section-header">
+            <div>
+              <h2 class="section-title">7-Day Forecast</h2>
+              <p class="section-sub">Click any day for sunrise, UV, rain, and wind details</p>
+            </div>
+          </div>
+          <div class="daily-list" id="dailyList"></div>
+        </section>
+
+        <section class="details-panel" aria-label="Detailed weather conditions">
+          <div class="detail-grid">
+            <article class="detail-card glass-card">
+              <div class="detail-head">
+                <span class="detail-label">Daylight Arc</span>
+                <span class="detail-badge" id="daylightDuration">—</span>
+              </div>
+              <div class="sun-arc-wrap">
+                <svg id="sunArcSvg" viewBox="0 0 240 120" class="sun-arc-svg" aria-hidden="true"></svg>
+              </div>
+              <div class="sun-times">
+                <div><span class="st-label">Sunrise</span><strong id="sunriseTime">—</strong></div>
+                <div class="text-right"><span class="st-label">Sunset</span><strong id="sunsetTime">—</strong></div>
+              </div>
+            </article>
+
+            <article class="detail-card glass-card">
+              <div class="detail-head">
+                <span class="detail-label">Air Quality</span>
+                <span class="detail-badge" id="aqiBadge">—</span>
+              </div>
+              <div class="metric-big-row">
+                <strong class="metric-big" id="aqiValue">—</strong>
+                <span class="metric-unit">US AQI</span>
+              </div>
+              <div class="meter-track">
+                <div class="meter-fill aqi-gradient" id="aqiBar"></div>
+              </div>
+              <p class="detail-foot" id="aqiDetail">PM2.5 — · PM10 —</p>
+            </article>
+
+            <article class="detail-card glass-card">
+              <div class="detail-head">
+                <span class="detail-label">UV Index</span>
+                <span class="detail-badge" id="uvBadge">—</span>
+              </div>
+              <div class="metric-big-row">
+                <strong class="metric-big" id="uvValue">—</strong>
+                <span class="metric-unit">/ 11+</span>
+              </div>
+              <div class="meter-track">
+                <div class="meter-fill uv-gradient" id="uvBar"></div>
+              </div>
+              <p class="detail-foot" id="uvAdvice">—</p>
+            </article>
+
+            <article class="detail-card glass-card">
+              <div class="detail-head">
+                <span class="detail-label">Wind & Gusts</span>
+                <span class="detail-badge" id="windCardinal">—</span>
+              </div>
+              <div class="wind-card-body">
+                <div>
+                  <div class="metric-big-row">
+                    <strong class="metric-big" id="windSpeed">—</strong>
+                    <span class="metric-unit" id="windUnit">km/h</span>
+                  </div>
+                  <p class="detail-foot" id="windGust">Gusts —</p>
+                </div>
+                <div class="compass" aria-hidden="true">
+                  <span class="comp-n">N</span>
+                  <span class="comp-e">E</span>
+                  <span class="comp-s">S</span>
+                  <span class="comp-w">W</span>
+                  <div class="compass-arrow" id="compassArrow"></div>
+                </div>
+              </div>
+            </article>
+
+            <article class="detail-card glass-card">
+              <div class="detail-head">
+                <span class="detail-label">Pressure</span>
+                <span class="detail-badge" id="pressureBadge">—</span>
+              </div>
+              <div class="metric-big-row">
+                <strong class="metric-big" id="pressureValue">—</strong>
+                <span class="metric-unit">hPa</span>
+              </div>
+              <p class="detail-foot" id="pressureNote">Mean sea-level pressure</p>
+            </article>
+
+            <article class="detail-card glass-card">
+              <div class="detail-head">
+                <span class="detail-label">Visibility</span>
+                <span class="detail-badge" id="visibilityBadge">—</span>
+              </div>
+              <div class="metric-big-row">
+                <strong class="metric-big" id="visibilityValue">—</strong>
+                <span class="metric-unit" id="visibilityUnit">km</span>
+              </div>
+              <p class="detail-foot" id="cloudCoverNote">Cloud cover —</p>
+            </article>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <footer class="footer">
+      <p>
+        <strong>SkyCast Weather Forecast App</strong> · Live weather, geocoding, and air quality data by
+        <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a>
+      </p>
+      <p class="footer-note">No API key required · Preferences & saved cities stay locally in your browser</p>
+    </footer>
+  </div>
+
+  <script src="./app.js"></script>
+</body>
+</html>
